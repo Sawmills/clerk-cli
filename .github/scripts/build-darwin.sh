@@ -27,6 +27,15 @@ run_quiet() {
     local digest
     digest=$(sha256sum "$workdir/command.log" | cut -d ' ' -f 1)
     printf '%s outcome=failure exit=%s log_sha256=%s\n' "$label" "$status" "$digest" >&2
+    # Keep error identifiers and categories without forwarding paths, URLs, or command output.
+    tail -n 80 "$workdir/command.log" | awk '
+      match($0, /^error\[E[0-9][0-9][0-9][0-9]\]/) { print substr($0, RSTART, RLENGTH) }
+      match($0, /^curl: \([0-9]+\)/) { print substr($0, RSTART, RLENGTH) }
+      /Could not resolve host|Name or service not known|Temporary failure in name resolution/ { print "diagnostic=dns" }
+      /Connection timed out|Operation timed out/ { print "diagnostic=network-timeout" }
+      /failed to download|failed to fetch/ { print "diagnostic=dependency-download" }
+      /linking with .+ failed|symbol\(s\) not found/ { print "diagnostic=linker" }
+    ' | sort -u >&2
     return "$status"
   fi
 }

@@ -20,9 +20,13 @@ jobs:
     # trunk-ignore(actionlint/runner-label): RunsOn provisions the Darwin cross-build machines.
     runs-on: runs-on=${{ github.run_id }}/cpu=4/ram=8/family=c8a.xlarge/image=ubuntu24-full-x64/spot=false/retry=false/ssh=false
     timeout-minutes: 20
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        env:
+          NODE_USE_ENV_PROXY: "1"
         with:
           persist-credentials: false
 
@@ -38,6 +42,8 @@ jobs:
 
       - name: Upload artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        env:
+          NODE_USE_ENV_PROXY: "1"
         with:
           name: clerk-${{ matrix.target }}
           path: clerk-${{ matrix.target }}.tar.gz

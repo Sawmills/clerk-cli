@@ -16,6 +16,8 @@ permissions:
 
 jobs:
   build:
+    permissions:
+      contents: read
     strategy:
       matrix:
         include:
@@ -34,11 +36,16 @@ jobs:
 
     # trunk-ignore(actionlint/runner-label): RunsOn provisions the Darwin cross-build machines.
     runs-on: ${{ endsWith(matrix.target, '-apple-darwin') && format('runs-on={0}/cpu=4/ram=8/family=c8a.xlarge/image=ubuntu24-full-x64/spot=false/retry=false/ssh=false', github.run_id) || matrix.os }}
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: ${{ endsWith(matrix.target, '-apple-darwin') && 'true' || 'false' }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        env:
+          NODE_USE_ENV_PROXY: ${{ endsWith(matrix.target, '-apple-darwin') && '1' || '0' }}
         with:
           ref: ${{ inputs.ref || github.ref }}
+          persist-credentials: false
 
       - name: Check SDK-free Darwin source
         if: endsWith(matrix.target, '-apple-darwin')
@@ -79,7 +86,9 @@ jobs:
           tar czf ../../../clerk-${{ matrix.target }}.tar.gz ${{ matrix.artifact }}
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        env:
+          NODE_USE_ENV_PROXY: ${{ endsWith(matrix.target, '-apple-darwin') && '1' || '0' }}
         with:
           name: clerk-${{ matrix.target }}
           path: clerk-${{ matrix.target }}.tar.gz
