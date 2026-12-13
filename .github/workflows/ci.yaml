@@ -51,7 +51,13 @@ jobs:
           retention-days: 7
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: >-
+      ${{ vars.RUNNER_PROVIDER_CI_LINUX == 'runson' &&
+          github.repository == 'Sawmills/clerk-cli' &&
+          (github.event_name == 'push' && github.ref == 'refs/heads/main' ||
+           github.event_name == 'pull_request' && github.base_ref == 'main' &&
+           github.event.pull_request.head.repo.full_name == github.repository) &&
+          format('runs-on={0}/cpu=4/ram=8/family=c8a.xlarge/image=ubuntu24-full-x64/spot=false/retry=false/ssh=false', github.run_id) || 'ubuntu-latest' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -190,7 +196,12 @@ jobs:
   conventional_commits:
     name: Conventional Commits
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: >-
+      ${{ vars.RUNNER_PROVIDER_CI_LINUX == 'runson' &&
+          github.repository == 'Sawmills/clerk-cli' &&
+          (github.event_name == 'pull_request' && github.base_ref == 'main' &&
+           github.event.pull_request.head.repo.full_name == github.repository) &&
+          format('runs-on={0}/cpu=4/ram=8/family=c8a.xlarge/image=ubuntu24-full-x64/spot=false/retry=false/ssh=false', github.run_id) || 'ubuntu-latest' }}
     steps:
       - name: Validate PR title
         uses: amannn/action-semantic-pull-request@v6
