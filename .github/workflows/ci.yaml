@@ -17,8 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         target: [x86_64-apple-darwin, aarch64-apple-darwin]
-    # trunk-ignore(actionlint/runner-label): RunsOn provisions the Darwin cross-build machines.
-    runs-on: runs-on=${{ github.run_id }}/cpu=4/ram=8/family=c8a.xlarge/image=ubuntu24-full-x64/spot=false/retry=false/ssh=false
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
