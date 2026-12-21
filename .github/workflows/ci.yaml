@@ -72,26 +72,12 @@ jobs:
       contents: read
       checks: write
     name: Trunk Code Quality
-    runs-on: >-
-      ${{ github.repository == 'Sawmills/clerk-cli' &&
-      vars.RUNNER_PROVIDER == 'runson' &&
-      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
-      format('runs-on={0}/cpu=8/ram=16/family=c8a.2xlarge/image=ubuntu24-full-x64/extras=s3-cache/spot=false/retry=false/ssh=false', github.run_id) ||
-      'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
-    env:
-      NODE_USE_ENV_PROXY: "1"
     concurrency:
       group: ${{ github.event_name == 'pull_request' && github.ref || github.sha }}-trunk
       cancel-in-progress: true
     steps:
-      - name: Configure RunsOn environment
-        if: ${{ startsWith(runner.name, 'runs-on--') }}
-        # runs-on/action v2.6.0
-        uses: runs-on/action@284bff869d4a825f778ac7c38e50f1e31ef198fd
-        with:
-          show_env: false
-
       - name: Checkout
         uses: actions/checkout@v4
         with:
@@ -164,11 +150,6 @@ jobs:
           annotations=(--github-annotate)
           if [[ "$TRUNK_FORK" == true ]]; then
             annotations=("--github-annotate-file=$RUNNER_TEMP/annotations.bin")
-          fi
-          if [[ "${RUNNER_NAME:-}" == runs-on--* ]]; then
-            # FLT-1333: RunsOn egress proxy does not support Trunk CLI native TLS to api.github.com.
-            unset GITHUB_TOKEN
-            annotations=()
           fi
           trunk_started=$SECONDS
           if timeout --kill-after=5s 590s "$TRUNK_PATH" check --ci \
