@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.1](https://github.com/Sawmills/clerk-cli/compare/v0.19.0...v0.19.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **ci:** build Darwin releases without an SDK ([#32](https://github.com/Sawmills/clerk-cli/issues/32)) ([4abbcde](https://github.com/Sawmills/clerk-cli/commit/4abbcdece899c9e608718f16730c0ca6fd6598cd))
+
 ## [0.19.0](https://github.com/Sawmills/clerk-cli/compare/v0.18.0...v0.19.0) (2026-03-31)
 
 
